@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Denkste">
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#ffacc9"/>
+  <path d="M93 98c0-22 16-38 37-38 21 0 36 14 36 33 0 16-8 25-22 33-9 5-12 10-12 19v6" fill="none" stroke="#1e1326" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="132" cy="192" r="15" fill="#1e1326"/>
+</svg>
