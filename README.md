@@ -30,12 +30,23 @@ Der Generator ergänzt die gültige `.htaccess`, `robots.txt` und `sitemap.xml`.
 
 Bei einer Änderung der Rechtstexte das Datum `effective_date` neu setzen.
 
-## Upload bei netcup
+## Veröffentlichen (ein Befehl)
 
-1. Webspace-Backup im netcup-Panel sichern.
-2. Dokumentenwurzel im aktuellen Panel abgleichen (bisher `pink-paper.de/httpdocs`).
-3. Nur den Inhalt der erzeugten Uploadfassung hochladen, einschließlich `.htaccess`. Keine ZIPs, `site-settings.json`, `tools/`, `.github/`, Git-Daten oder Prüfberichte auf den Webspace.
-4. Alle Routen DE/EN, Sprachwechsel, Bilder, Kontakt, Impressum und Datenschutz im Browser prüfen; mobil und Desktop.
+`main` ist der freigegebene Stand. Veröffentlicht wird von Henrys Rechner aus:
+
+```
+git checkout main && git pull
+tools/deploy.sh --dry-run   # zeigt nur, was sich ändern würde
+tools/deploy.sh             # sichert httpdocs nach ~/pink-paper-backups und ersetzt es nach Rückfrage
+```
+
+Das Skript baut die Seite mit `tools/prepare_upload.py`, prüft sie mit `tools/check_site.py` und vergleicht per Prüfsumme mit dem Server. Nach einem „ja“ sichert es `httpdocs` vollständig auf den eigenen Rechner und tauscht den Inhalt aus: veraltete Dateien werden entfernt, `.well-known/` (Let's Encrypt) und `cgi-bin/` bleiben unberührt. Zum Schluss kontrolliert es den Server noch einmal.
+
+Einmalige Einrichtung: SSH-Zugang in Plesk aktivieren, SSH-Schlüssel hinterlegen, `tools/deploy.local.example` nach `tools/deploy.local` kopieren und ausfüllen. `tools/deploy.local` wird nicht committet. Es braucht nur `ssh`, `tar`, `sha256sum` und lokal `python3`.
+
+Rückgängig machen: die letzte Sicherung aus `~/pink-paper-backups/` in Plesk nach `httpdocs` entpacken.
+
+Die App-Subdomains (schnitzel, ropert-demo, denkste) haben eigene Ordner neben `httpdocs` und werden vom Skript nicht berührt.
 
 ## Weitere Dateien
 

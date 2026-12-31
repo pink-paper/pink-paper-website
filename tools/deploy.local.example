@@ -1,0 +1,10 @@
+# Kopieren nach tools/deploy.local und ausfüllen. tools/deploy.local wird nicht committet.
+# Werte stehen in Plesk unter „SSH access“ bzw. „System user's credentials“.
+
+DEPLOY_USER="hosting000000"                 # Systembenutzer des Webhostings
+DEPLOY_HOST="hosting000000.example.netcup.net"   # Servername aus Plesk
+DEPLOY_PATH="pink-paper.de/httpdocs"         # Dokumentenstamm, relativ zum SSH-Startordner
+
+# Optional:
+# BACKUP_DIR="$HOME/pink-paper-backups"      # wohin die Sicherung von httpdocs geht
+# DEPLOY_SSH="ssh -i $HOME/.ssh/netcup_pinkpaper"   # falls ein bestimmter Schlüssel genutzt werden soll
