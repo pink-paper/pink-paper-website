@@ -2,7 +2,7 @@
 
 Quellen der Website https://pink-paper.de/ (Entwicklerseite pink-paper und Tracks), gehostet als statischer Webspace bei netcup. Stand dieser Quelle: 25. Dezember 2026.
 
-Dieses Repository ist die Quelle. Ausgeliefert wird nur die erzeugte Uploadfassung; ein automatischer Deploymentweg besteht nicht. GitHub Pages veröffentlicht **nicht** `main`, sondern den Branch `gh-pages`. Dieser enthält nur Weiterleitungen von der früheren Adresse pink-paper.github.io/tracks-website auf pink-paper.de/tracks/.
+Dieses Repository (`pink-paper/pink-paper-website`, bis 31.12.2026 `tracks-website`) ist die Quelle. Ausgeliefert wird nur die erzeugte Uploadfassung, veröffentlicht mit `tools/deploy.sh` (siehe unten). GitHub Pages veröffentlicht **nicht** `main`, sondern den Branch `gh-pages` mit Weiterleitungen auf pink-paper.de/tracks/; seit der Umbenennung liegt er unter pink-paper.github.io/pink-paper-website, die alte Adresse pink-paper.github.io/tracks-website gibt es nicht mehr.
 
 ## Seiten
 
