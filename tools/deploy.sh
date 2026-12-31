@@ -25,7 +25,7 @@ BACKUP_DIR="${BACKUP_DIR:-$HOME/pink-paper-backups}"
 TARGET="$DEPLOY_USER@$DEPLOY_HOST"
 PARENT="$(dirname "$DEPLOY_PATH")"
 NAME="$(basename "$DEPLOY_PATH")"
-KEEP=(.well-known cgi-bin)   # gehören Plesk/Let's Encrypt, werden nie angefasst
+KEEP=(.well-known cgi-bin)   # werden beim Vergleich ausgeblendet; angefasst werden ohnehin nur eigene Einträge
 
 remote() { $DEPLOY_SSH "$TARGET" "$@"; }
 
@@ -42,13 +42,16 @@ trap 'rm -rf "$BUILD"' EXIT
 python3 -I tools/prepare_upload.py --output "$BUILD/site" >/dev/null
 python3 -I tools/check_site.py "$BUILD/site"
 find "$BUILD/site" -type d -exec chmod 755 {} + && find "$BUILD/site" -type f -exec chmod 644 {} +
+# Nur diese obersten Einträge gehören zur Website; alles andere in httpdocs (z. B. Testordner anderer Koordinatoren) bleibt unberührt.
+mapfile -t OWN < <(cd "$BUILD/site" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
 
 # 2. Unterschiede zum Server bestimmen (verändert nichts)
 EXCL=""; for k in "${KEEP[@]}"; do EXCL="$EXCL ! -path './$k/*'"; done
 remote "cd '$DEPLOY_PATH' && find . -type f $EXCL -exec sha256sum {} + 2>/dev/null || true" | sort -k2 > "$BUILD/remote.txt"
 (cd "$BUILD/site" && find . -type f -exec sha256sum {} + | sort -k2) > "$BUILD/local.txt"
-python3 -I - "$BUILD/local.txt" "$BUILD/remote.txt" > "$BUILD/changes.txt" <<'PY'
+python3 -I - "$BUILD/local.txt" "$BUILD/remote.txt" "${OWN[@]}" > "$BUILD/changes.txt" <<'PY'
 import sys
+own = set(sys.argv[3:])
 def load(p):
     d = {}
     for line in open(p, encoding='utf-8', errors='replace'):
@@ -56,15 +59,19 @@ def load(p):
         if f: d[f[2:] if f.startswith('./') else f] = h
     return d
 loc, rem = load(sys.argv[1]), load(sys.argv[2])
+foreign = sorted({f.split('/')[0] for f in rem if f.split('/')[0] not in own})
+rem = {f: h for f, h in rem.items() if f.split('/')[0] in own}
 for f in sorted(set(loc) | set(rem)):
     if f not in rem: print('  neu       ', f)
     elif f not in loc: print('  löschen   ', f)
     elif loc[f] != rem[f]: print('  geändert  ', f)
+for f in foreign: print('  #fremd, bleibt', f + ('/' if '.' not in f else ''))
 PY
+grep -v '^  #fremd' "$BUILD/changes.txt" > "$BUILD/real.txt" || true
 echo
 echo "Änderungen auf $DEPLOY_HOST:$DEPLOY_PATH"
-if [[ ! -s "$BUILD/changes.txt" ]]; then echo "  keine – die Website ist schon auf diesem Stand."; exit 0; fi
-cat "$BUILD/changes.txt"
+sed 's/^  #fremd, bleibt/  fremd, bleibt/' "$BUILD/changes.txt"
+if [[ ! -s "$BUILD/real.txt" ]]; then echo "  keine – die Website ist schon auf diesem Stand."; exit 0; fi
 [[ $DRY_RUN -eq 1 ]] && { echo; echo "Probelauf: nichts verändert."; exit 0; }
 
 echo
@@ -79,18 +86,18 @@ tar -tzf "$BACKUP" >/dev/null 2>&1 || { echo "Sicherung unlesbar – abgebrochen
 echo "Sicherung: $BACKUP"
 
 # 4. Neue Fassung neben httpdocs entpacken, dann in einem Schritt austauschen
-KEEPFIND=""; for k in "${KEEP[@]}"; do KEEPFIND="$KEEPFIND ! -name '$k'"; done
+DELNAMES=""; for k in "${OWN[@]}"; do DELNAMES="$DELNAMES '$k'"; done
 tar -czf - -C "$BUILD/site" . | remote "set -e
 cd '$PARENT'
 rm -rf .pp-deploy-new && mkdir .pp-deploy-new
 tar -xzf - -C .pp-deploy-new
 cd '$NAME'
-find . -mindepth 1 -maxdepth 1 $KEEPFIND -exec rm -rf {} +
+rm -rf -- $DELNAMES
 cd ..
 (cd .pp-deploy-new && tar -cf - .) | (cd '$NAME' && tar -xf -)
 rm -rf .pp-deploy-new"
 
 # 5. Kontrolle
-LEFT="$(remote "cd '$DEPLOY_PATH' && find . -type f $EXCL -exec sha256sum {} + | sort -k2" | diff - "$BUILD/local.txt" || true)"
+LEFT="$(remote "cd '$DEPLOY_PATH' && find $DELNAMES -type f -exec sha256sum {} + | sed 's|  |  ./|' | sort -k2" | diff - "$BUILD/local.txt" || true)"
 if [[ -n "$LEFT" ]]; then echo "WARNUNG: Server weicht nach dem Upload ab:"; echo "$LEFT"; exit 1; fi
 echo "Fertig: Commit $COMMIT ist auf https://pink-paper.de/ veröffentlicht. Sicherung: $BACKUP"
