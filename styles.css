@@ -176,3 +176,20 @@ details p { color: var(--muted); padding: 0 .25rem .75rem; }
   .app-card, .app-card .hero-art > *, .app-card .hero-art picture img { transition: none; }
   .app-card:hover, .app-card:hover .hero-art > img, .app-card:hover .hero-art picture img { transform: none; }
 }
+
+/* Kleine App-Animationen (2027-01): selten, kurz, bei „Bewegung reduzieren“ aus. */
+.tn-stage { position: fixed; inset: auto 0 0 0; height: 220px; overflow: hidden; pointer-events: none; z-index: 50; }
+.tn-x, .tn-note { position: absolute; left: 0; bottom: 8px; }
+.tn-y, .tn-pose { display: block; transform-origin: 50% 100%; }
+.tn-pose { position: relative; width: 84px; height: 84px; }
+.tn-pose img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tn-pose .tn-happy, .tn-note { opacity: 0; }
+.tn-note { width: 30px; }
+.app-card h2.with-figure { display: flex; align-items: center; gap: .35em; }
+.denkste-figur { width: 1.25em; height: 1.25em; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #denkste-auge-rechts-offen { animation: denkste-offen 12s step-end infinite; }
+  #denkste-auge-rechts-zu { animation: denkste-zu 12s step-end infinite; }
+}
+@keyframes denkste-offen { 0%, 98% { visibility: visible; } 96% { visibility: hidden; } }
+@keyframes denkste-zu { 0%, 98% { visibility: hidden; } 96% { visibility: visible; } }

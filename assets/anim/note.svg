@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="128" viewBox="0 0 96 128" aria-hidden="true">
+  <defs>
+    <linearGradient id="tn-stem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc4e2"/><stop offset=".55" stop-color="#ff8fc6"/><stop offset="1" stop-color="#e55fa6"/>
+    </linearGradient>
+    <radialGradient id="tn-head" cx=".36" cy=".28" r=".85">
+      <stop offset="0" stop-color="#ffd3ea"/><stop offset=".5" stop-color="#ff95ca"/><stop offset="1" stop-color="#dd559d"/>
+    </radialGradient>
+  </defs>
+  <path d="M44 98V16a6.5 6.5 0 0 1 13 0c1 15 27 19 27 42 0 8-3 14-7 18-3 3-7 1-6-3 3-13-4-20-14-25v50z" fill="url(#tn-stem)"/>
+  <ellipse cx="34" cy="100" rx="25" ry="19" transform="rotate(-20 34 100)" fill="url(#tn-head)"/>
+  <ellipse cx="25" cy="93" rx="9" ry="4.5" transform="rotate(-30 25 93)" fill="#fff" opacity=".6"/>
+</svg>
