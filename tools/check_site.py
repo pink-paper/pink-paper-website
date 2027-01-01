@@ -40,8 +40,8 @@ for file,p in pages.items():
     text=file.read_text()
     if 'class="site-footer"' not in text or '/legal/' not in text or '/privacy/' not in text:errors.append(f'{file}: legal footer')
     if any(x in text for x in ['[POSTANSCHRIFT','[HOSTING-STANDORT','[EMPFÄNGER']):errors.append(f'{file}: obsolete draft marker')
-code=(ROOT/'language.js').read_text()
-if any(x in code for x in ['localStorage','sessionStorage','document.cookie','fetch(']):errors.append('Unexpected storage/network in language script')
+code=(ROOT/'language.js').read_text()+(ROOT/'motion.js').read_text()
+if any(x in code for x in ['localStorage','sessionStorage','document.cookie','fetch(']):errors.append('Unexpected storage/network in site scripts')
 if errors:
     print('\n'.join(errors));sys.exit(1)
 print(f'{len(pages)} HTML routes checked; {refs} local references/anchors resolve; image alt/dimensions and legal footers present; no language storage/network.')
