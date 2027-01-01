@@ -160,8 +160,8 @@ details p { color: var(--muted); padding: 0 .25rem .75rem; }
 .app-card .hero-art.shot-art { aspect-ratio: 1024 / 500; }
 .hero-art.shot-art picture { display: contents; }
 
-/* Farbe und Bewegung (2027-01). Ruhig gehalten; bei „weniger Bewegung“ statisch. */
-.app-card { --tint: #fff; --edge: var(--line); background: var(--tint); border-color: var(--edge); box-shadow: 0 .1rem .3rem #14203008; transition: transform .35s ease, box-shadow .35s ease, opacity .7s ease; }
+/* Kartenfarben und Hover (2027-01). Bei „weniger Bewegung“ ohne Bewegung. */
+.app-card { --tint: #fff; --edge: var(--line); background: var(--tint); border-color: var(--edge); box-shadow: 0 .1rem .3rem #14203008; transition: transform .35s ease, box-shadow .35s ease; }
 .app-card--schnitzel { --tint: #fbe2eb; --edge: #f0bccd; }
 .app-card--ropert { --tint: #e2e6f6; --edge: #c3cae9; }
 .app-card--denkste { --tint: #f0e1f1; --edge: #dbc0dd; }
@@ -172,23 +172,7 @@ details p { color: var(--muted); padding: 0 .25rem .75rem; }
   .app-card:hover { transform: translateY(-4px); box-shadow: 0 .9rem 2rem #2a1a3014; }
   .app-card:hover .hero-art > img, .app-card:hover .hero-art picture img { transform: scale(1.035); }
 }
-.motion .app-card:not(.is-visible) { opacity: 0; transform: translateY(1.2rem); }
-.developer-intro { position: relative; isolation: isolate; }
-.snippets { position: absolute; inset: -1rem 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.snippets span { position: absolute; width: .9rem; height: .55rem; border-radius: .12rem; background: #f7a9c3; opacity: .55; animation: drift 18s ease-in-out infinite alternate; }
-.snippets span:nth-child(1) { left: 4%; top: 12%; transform: rotate(-14deg); }
-.snippets span:nth-child(2) { left: 38%; top: 6%; width: .6rem; height: .4rem; background: #e22368; opacity: .35; animation-duration: 22s; animation-delay: -6s; }
-.snippets span:nth-child(3) { left: 47%; top: 78%; width: 1.1rem; height: .65rem; animation-duration: 26s; animation-delay: -3s; }
-.snippets span:nth-child(4) { left: 92%; top: 18%; width: .7rem; height: .45rem; background: #e22368; opacity: .3; animation-duration: 20s; animation-delay: -11s; }
-.snippets span:nth-child(5) { left: 86%; top: 86%; animation-duration: 24s; animation-delay: -8s; }
-.snippets span:nth-child(6) { left: 12%; top: 88%; width: .55rem; height: .35rem; background: #fcd0de; opacity: .8; animation-duration: 19s; animation-delay: -14s; }
-@keyframes drift {
-  0% { transform: translate(0, 0) rotate(-12deg); }
-  50% { transform: translate(.9rem, -1.1rem) rotate(8deg); }
-  100% { transform: translate(-.6rem, .7rem) rotate(24deg); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .snippets span { animation: none; }
   .app-card, .app-card .hero-art > *, .app-card .hero-art picture img { transition: none; }
   .app-card:hover, .app-card:hover .hero-art > img, .app-card:hover .hero-art picture img { transform: none; }
 }

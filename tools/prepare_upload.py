@@ -9,7 +9,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = ['index.html', '404.html', 'en', 'de', 'tracks', 'pentamaze', 'ropert', 'assets', 'styles.css', 'language.js', 'motion.js']
+PUBLIC = ['index.html', '404.html', 'en', 'de', 'tracks', 'pentamaze', 'ropert', 'assets', 'styles.css', 'language.js']
 
 def prepare(config, destination, preview=False):
     required = ['publisher', 'care_of', 'street', 'postcode', 'city', 'country', 'contact_email', 'effective_date', 'hosting_location_de', 'hosting_location_en']
