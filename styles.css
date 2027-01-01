@@ -162,11 +162,11 @@ details p { color: var(--muted); padding: 0 .25rem .75rem; }
 
 /* Farbe und Bewegung (2027-01). Ruhig gehalten; bei „weniger Bewegung“ statisch. */
 .app-card { --tint: #fff; --edge: var(--line); background: var(--tint); border-color: var(--edge); box-shadow: 0 .1rem .3rem #14203008; transition: transform .35s ease, box-shadow .35s ease, opacity .7s ease; }
-.app-card--schnitzel { --tint: #fdf0f4; --edge: #f4cfdc; }
-.app-card--ropert { --tint: #eef0f8; --edge: #d3d8ec; }
-.app-card--denkste { --tint: #f6eef6; --edge: #e4d2e5; }
-.app-card--tracks { --tint: #ebf5f6; --edge: #cfe5e7; }
-.app-card--pentamaze { --tint: #fbf3e7; --edge: #eddcc0; }
+.app-card--schnitzel { --tint: #fbe2eb; --edge: #f0bccd; }
+.app-card--ropert { --tint: #e2e6f6; --edge: #c3cae9; }
+.app-card--denkste { --tint: #f0e1f1; --edge: #dbc0dd; }
+.app-card--tracks { --tint: #dcf0f2; --edge: #b7dde1; }
+.app-card--pentamaze { --tint: #f9e9d2; --edge: #e6cc9f; }
 .app-card .hero-art > *, .app-card .hero-art picture img { transition: transform .5s ease; }
 @media (hover: hover) {
   .app-card:hover { transform: translateY(-4px); box-shadow: 0 .9rem 2rem #2a1a3014; }
