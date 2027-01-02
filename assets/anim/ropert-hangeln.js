@@ -1,7 +1,7 @@
-// Ein kleiner Ropert schwingt sich immer wieder von Seil zu Seil durchs Bild, etwa drei lange Schwünge pro Bildschirmbreite.
+// Ein kleiner Ropert schwingt sich immer wieder durchs Bild: 3–4 Mal schießt er ein Seil schräg vor sich an die Decke,
+// schwingt daran nach vorn, lässt los, holt das Seil ein und schießt es zum nächsten Punkt. Immer nur ein Seil.
 // Bilder von der Ropert-Koordination (Streifen mit 8 Phasen in 320er-Zellen, Faust bei x 196, y 84; hier fest Phase 1).
-// Jeder Schwung ist ein halbes Pendel: am Umkehrpunkt greift Ropert das nächste Seil. Das neue Seil schwingt ihm entgegen,
-// das alte pendelt aus und verblasst. Der Körper neigt sich nur mit der Geschwindigkeit, dadurch gibt es beim Umgreifen keinen Sprung.
+// Die Flugstrecke zwischen zwei Schwüngen ist eine Hermite-Kurve mit passenden Geschwindigkeiten, dadurch ohne Ruck.
 // Bei „Bewegung reduzieren“ bleibt er weg. Keine Speicherung, keine Netzwerkzugriffe außer den eigenen Bildern.
 (() => {
   const FIRST = [2, 4], PAUSE = [3, 7];      // Sekunden bis zum ersten und zwischen den weiteren Malen
@@ -17,56 +17,70 @@
     const i = new Image(); i.src = here + n; return i.decode();
   }));
 
+  function plan(w) {
+    const A = rand(.55, .65), B = rand(.4, .5);       // Ausschlag beim Greifen (hinten) und Loslassen (vorn), rad
+    const D = w / rand(3, 3.8);                        // Abstand der Deckenpunkte: 3–4 Schwünge pro Bildschirm
+    const L = Math.max(120, Math.min(300, .75 * D / (Math.sin(A) + Math.sin(B))));
+    const ts = rand(.65, .8), w0 = (A + B) / ts;       // Dauer eines Schwungs, Winkelgeschwindigkeit
+    const v = L * w0, gap = D - L * (Math.sin(A) + Math.sin(B));
+    const tf = Math.max(.18, gap / (v * .85));         // Flugzeit zwischen zwei Seilen
+    return { A, B, D, L, ts, w0, tf };
+  }
+
+  // Lage der Faust und das Seil zur Zeit t
+  function state(g, X0, t) {
+    const { A, B, D, L, ts, w0, tf } = g, cycle = tf + ts;
+    const k = Math.floor(t / cycle), r = t - k * cycle, Xk = X0 + k * D;
+    const at = (X, th) => [X + L * Math.sin(th), L * Math.cos(th)];
+    const vel = th => [L * w0 * Math.cos(th), -L * w0 * Math.sin(th)];
+    if (r >= tf) {                                     // am Seil k
+      const th = -A + w0 * (r - tf), h = at(Xk, th);
+      return { h, top: [Xk, 0] };
+    }
+    const P0 = at(Xk - D, B), V0 = vel(B), P1 = at(Xk, -A), V1 = vel(-A), s = r / tf;
+    const h00 = 2 * s ** 3 - 3 * s ** 2 + 1, h10 = s ** 3 - 2 * s ** 2 + s, h01 = -2 * s ** 3 + 3 * s ** 2, h11 = s ** 3 - s ** 2;
+    const h = [0, 1].map(i => h00 * P0[i] + h10 * tf * V0[i] + h01 * P1[i] + h11 * tf * V1[i]);
+    // erst das alte Seil einholen, dann das neue schießen
+    const from = k > 0 ? [Xk - D, 0] : null, to = [Xk, 0];
+    let top;
+    if (s < .4) top = from ? from.map((c, i) => c + (h[i] - c) * ease(s / .4)) : h;
+    else top = h.map((c, i) => c + (to[i] - c) * ease((s - .4) / .6));
+    return { h, top };
+  }
+
   async function run() {
     if (busy || calm.matches || document.hidden) return;
     busy = true;
     try { await load(); } catch { busy = false; ready = null; return; }
-    const s = TALL * rand(.9, 1.1) / BODY;            // Maßstab der Bilder
-    const A = rand(.52, .62);                          // größter Ausschlag in rad
-    const w = innerWidth, stride = w / rand(2.8, 3.2); // etwa drei Schwünge pro Bildschirm
-    const L = Math.max(110, Math.min(330, stride / (2 * Math.sin(A))));
-    const step = 2 * L * Math.sin(A);                  // Abstand der Seile
-    const swing = rand(.85, 1.05);                     // Sekunden pro Schwung
-    const margin = CELL * s, first = -margin - L * Math.sin(A) + rand(0, step * .3);
-    const count = Math.ceil((w + 2 * margin) / step) + 1;
+    const w = innerWidth, s = TALL * rand(.9, 1.1) / BODY, g = plan(w), margin = CELL * s;
+    const X0 = -margin * .5 + g.L * Math.sin(g.A);     // erster Deckenpunkt: er schwingt von links ins Bild
     const stage = document.createElement('div');
     stage.setAttribute('aria-hidden', 'true');
     stage.style.cssText = 'position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50';
-    const ropes = [];
-    const rope = x => {
-      const r = document.createElement('div');
-      r.style.cssText = `position:absolute;left:${-ROPE * s / 2}px;top:0;width:${ROPE * s}px;height:${L}px;background:url("${here}seil.png") 0 100%/100% auto repeat-y;transform-origin:50% 0;opacity:0;will-change:transform,opacity`;
-      r.x = x; stage.append(r); return r;
-    };
-    for (let k = 0; k <= count; k++) ropes.push(rope(first + k * step));
-    const ropert = document.createElement('div');
+    const rope = document.createElement('div'), ropert = document.createElement('div');
+    rope.style.cssText = `position:absolute;left:${-ROPE * s / 2}px;top:0;width:${ROPE * s}px;height:0;background:url("${here}seil.png") 0 100%/100% auto repeat-y;transform-origin:50% 0;will-change:transform,height`;
     ropert.style.cssText = `position:absolute;left:0;top:0;width:${CELL * s}px;height:${CELL * s}px;margin:${-HAND[1] * s}px 0 0 ${-HAND[0] * s}px;background:url("${here}ropert-seil-streifen.webp") 0 0/${FRAMES * 100}% 100%;clip-path:inset(${CLIP * s}px 0 0 0);transform-origin:${HAND[0] * s}px ${HAND[1] * s}px;will-change:transform`;
-    stage.append(ropert);
+    stage.append(rope, ropert);
     document.body.append(stage);
-    const place = (r, angle, alpha) => { r.style.transform = `translate(${r.x}px,0) rotate(${-angle}rad)`; r.style.opacity = alpha; };
     let began = 0;
     await new Promise(done => requestAnimationFrame(function frame(now) {
       began ||= now;
-      const time = (now - began) / 1000 / swing, k = Math.floor(time), p = time - k;
-      if (k >= count || calm.matches) { done(); return; }
-      const a = -A * Math.cos(Math.PI * p);            // von −A nach +A, am Umkehrpunkt ohne Tempo
-      const held = ropes[k], hx = held.x + L * Math.sin(a), hy = L * Math.cos(a);
-      place(held, a, 1);
-      // nächstes Seil: erscheint und schwingt ihm in der zweiten Hälfte entgegen
-      const q = ease(Math.max(0, (p - .45) / .55));
-      if (ropes[k + 1]) place(ropes[k + 1], -A * q, q);
-      // voriges Seil: pendelt gedämpft zurück und verblasst
-      if (k > 0) { const t = p * swing; place(ropes[k - 1], A * Math.exp(-2.2 * t) * Math.cos(3.2 * t), Math.max(0, 1 - p * 1.6)); }
-      if (k > 1) ropes[k - 2].style.opacity = 0;
-      const lean = .3 * A * Math.sin(Math.PI * p);      // nach vorn geneigt, wenn er am schnellsten ist
-      ropert.style.transform = `translate(${hx}px,${hy}px) rotate(${-lean}rad)`;
+      const t = (now - began) / 1000 + g.tf * .35;     // beginnt im Flug, kurz bevor er das erste Seil greift
+      const { h, top } = state(g, X0, t);
+      if (h[0] > w + margin || calm.matches) { done(); return; }
+      const a = state(g, X0, t - .01).h, b = state(g, X0, t + .01).h;
+      const lean = .35 * Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const dx = h[0] - top[0], dy = h[1] - top[1], len = Math.hypot(dx, dy);
+      rope.style.height = len + 'px';
+      rope.style.transform = `translate(${top[0]}px,${top[1]}px) rotate(${-Math.atan2(dx, dy)}rad)`;
+      ropert.style.transform = `translate(${h[0]}px,${h[1]}px) rotate(${lean}rad)`;
       requestAnimationFrame(frame);
     }));
     stage.remove();
     busy = false;
   }
 
-  const plan = ([a, b]) => setTimeout(async () => { await run(); plan(PAUSE); }, rand(a, b) * 1000);
-  plan(FIRST);
+  const later = ([a, b]) => setTimeout(async () => { await run(); later(PAUSE); }, rand(a, b) * 1000);
+  later(FIRST);
   window.ropertHangelt = run;
 })();
