@@ -1,4 +1,4 @@
-// Ein Toneling schwebt immer wieder unten gerade durchs Bild, wie im Spiel.
+// Ein Toneling fliegt immer wieder unten ganz gerade durchs Bild, wie im Spiel.
 // Unterwegs lässt er eine Note fallen und zwinkert dabei. Nicht spiegeln, umfärben oder drehen: immer von links nach rechts.
 // Figur und Note von der Tracks-Koordination (02.01.2027). Bei „Bewegung reduzieren“ bleibt er weg.
 // Keine Speicherung, keine Netzwerkzugriffe außer den eigenen Bildern.
@@ -29,13 +29,7 @@
     const width = stage.clientWidth, distance = width + 2 * size, total = distance / speed * 1000;
     try {
       await Promise.all([idle, happy, note].map(i => i.decode()));
-      const bob = rand(3, 6), waves = Math.max(2, Math.round(total / 900));
-      const path = [];
-      for (let i = 0; i <= 40; i++) {
-        const t = i / 40;
-        path.push({ offset: t, transform: `translate(${-size + t * distance}px,${-bob * Math.sin(2 * Math.PI * waves * t)}px)` });
-      }
-      x.animate(path, { duration: total, fill: 'forwards' });
+      x.animate([{ transform: `translateX(${-size}px)` }, { transform: `translateX(${width + size}px)` }], { duration: total, fill: 'forwards' });
       // Bei etwa 35–65 % der Strecke: zwinkern und eine Note fallen lassen
       const at = rand(.35, .65), wink = total * at, hold = 700;
       const face = on => [{ offset: 0, opacity: +!on }, { offset: wink / total, opacity: +!on },

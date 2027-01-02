@@ -1,6 +1,6 @@
 // Ein kleiner Ropert hangelt sich immer wieder oben an der Decke durchs Bild.
 // Bilder von der Ropert-Koordination (Phasen 1–8 eines Schwungs, Faust bei x 196, y 84 in 320er-Zellen).
-// Gleichmäßige Fahrt plus weiches Pendeln; die Phase des Pendels wählt das passende Einzelbild.
+// Gleichmäßige Fahrt plus sanftes Pendeln. Ein festes Einzelbild (Phase 1), damit nichts ruckelt.
 // Bei „Bewegung reduzieren“ bleibt er weg. Keine Speicherung, keine Netzwerkzugriffe außer den eigenen Bildern.
 (() => {
   const FIRST = [2, 4], PAUSE = [3, 7];      // Sekunden bis zum ersten und zwischen den weiteren Malen
@@ -20,9 +20,9 @@
     busy = true;
     try { await load(); } catch { busy = false; ready = null; return; }
     const s = TALL * rand(.9, 1.1) / BODY;          // Maßstab der Bilder
-    const length = rand(34, 58);                    // Seil von der Decke bis zur Faust
-    const sway = rand(.2, .32);                     // Ausschlag in rad
-    const period = rand(1.05, 1.35);                // Sekunden pro Schwung
+    const length = rand(70, 100);                   // Seil von der Decke bis zur Faust
+    const sway = rand(.07, .12);                    // Ausschlag in rad
+    const period = rand(1.7, 2.2);                  // Sekunden pro Schwung
     const speed = rand(150, 210) * Math.min(1, innerWidth / 900 + .4);  // px pro Sekunde
     const margin = CELL * s, from = -margin, to = innerWidth + margin;
     const stage = document.createElement('div');
@@ -41,11 +41,8 @@
       if (x > to || calm.matches) { done(); return; }
       const phase = phase0 + 2 * Math.PI * t / period, a = sway * Math.sin(phase);
       const hx = x + length * Math.sin(a), hy = length * Math.cos(a);
-      // Phase 0 = tiefster Punkt nach rechts (Bild 1), π/2 = ganz rechts (Bild 3), π = Bild 5, 3π/2 = Bild 7
-      const frame = ((Math.round(phase / (2 * Math.PI) * FRAMES) % FRAMES) + FRAMES) % FRAMES;
       rope.style.transform = `translate(${x}px,0) rotate(${-a}rad)`;
-      ropert.style.transform = `translate(${hx}px,${hy}px) rotate(${-a * .8}rad)`;
-      ropert.style.backgroundPositionX = frame / (FRAMES - 1) * 100 + '%';
+      ropert.style.transform = `translate(${hx}px,${hy}px) rotate(${-a}rad)`;
       requestAnimationFrame(step);
     }));
     stage.remove();
